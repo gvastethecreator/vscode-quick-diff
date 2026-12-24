@@ -7,7 +7,7 @@
 
 <p align="center">
   <a href="https://github.com/gvastethecreator/vscode-quick-diff/releases"><img alt="Release" src="https://shieldcn.dev/github/gvastethecreator/vscode-quick-diff/release.png?size=xs&color=111111" /></a>
-  <a href="https://marketplace.visualstudio.com/items?itemName=gvastethecreator.quick-diff"><img alt="VS Code Marketplace" src="https://shieldcn.dev/badge/vscode-marketplace-abcde3.png?size=xs&logo=ri%3ATbBrandVscode&color=111111" /></a>
+  <a href="https://github.com/gvastethecreator/vscode-quick-diff/releases/latest"><img alt="Download VSIX" src="https://shieldcn.dev/badge/download-vsix-abcde3.png?size=xs&logo=ri%3ATbBrandVscode&color=111111" /></a>
   <a href="LICENSE"><img alt="MIT license" src="https://shieldcn.dev/github/license/gvastethecreator/vscode-quick-diff.png?variant=secondary&color=111111&size=xs" /></a>
   <a href="https://github.com/gvastethecreator/vscode-quick-diff"><img alt="GitHub" src="https://shieldcn.dev/badge/github-111.png?size=xs&logo=github" /></a>
   <a href="https://github.com/gvastethecreator/vscode-quick-diff/actions/workflows/ci.yml"><img alt="CI status" src="https://shieldcn.dev/github/ci/gvastethecreator/vscode-quick-diff.png?workflow=ci.yml&branch=main&variant=secondary&color=111111&size=xs" /></a>
@@ -22,6 +22,13 @@
 - Save a selection as the left side of a later comparison.
 - Compare any two open text files.
 - Use immutable in-memory documents with no temporary files or custom diff UI.
+
+## Install
+
+Quick Diff is not on the VS Code Marketplace. Install it from the GitHub release:
+
+1. Download `quick-diff.vsix` from the [latest release](https://github.com/gvastethecreator/vscode-quick-diff/releases/latest).
+2. In VS Code, run **Extensions: Install from VSIX...** from the Command Palette and choose the file. From a terminal, run `code --install-extension quick-diff.vsix` in the download folder.
 
 ## Use
 
