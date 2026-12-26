@@ -1,2 +1,2 @@
-export const greeting = "hello from Quick Diff";
+export const greeting = "hello from Diff This";
 export const mode = "before";

@@ -1,10 +1,10 @@
 {
-  "name": "quick-diff-test-runner",
-  "displayName": "Quick Diff Test Runner",
+  "name": "diff-this-test-runner",
+  "displayName": "Diff This Test Runner",
   "version": "0.0.0",
   "publisher": "gvastethecreator",
   "engines": {
-    "vscode": "^1.134.0"
+    "vscode": "^1.90.0"
   },
   "main": "./extension.cjs",
   "activationEvents": [

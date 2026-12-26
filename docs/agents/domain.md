@@ -14,7 +14,7 @@ If any of these files do not exist, **proceed silently**. Do not flag absence or
 
 ## Public vs local
 
-Tickets, task lists, and in-flight architecture spikes never live under `docs/`. Local tickets: `.scratch/vscode-quick-diff/issues/`. Operator architecture: `.scratch/architecture/`. `docs/adr/` is the published decision log only when README, CONTRIBUTING, or this contract treats it as public/contributor docs.
+Tickets, task lists, and in-flight architecture spikes never live under `docs/`. Local tickets: `.scratch/vscode-diff-this/issues/`. Operator architecture: `.scratch/architecture/`. `docs/adr/` is the published decision log only when README, CONTRIBUTING, or this contract treats it as public/contributor docs.
 
 ## File structure
 

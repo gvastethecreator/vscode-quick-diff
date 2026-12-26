@@ -43,7 +43,7 @@ export interface DocumentLabel {
   readonly description?: string;
 }
 
-export type QuickDiffRejection =
+export type DiffThisRejection =
   | "no-editor"
   | "empty-selection"
   | "invalid-selection"

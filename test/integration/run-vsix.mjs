@@ -10,8 +10,8 @@ const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..", ".
 const requested = process.env.VSIX_PATH;
 const vsix = requested
   ? path.resolve(root, requested)
-  : path.join(root, (await readdir(root)).find((name) => /^quick-diff(?:-.*)?\.vsix$/.test(name)) || "");
-if (!vsix.endsWith(".vsix")) throw new Error("Build the Quick Diff VSIX before the packaged smoke test.");
+  : path.join(root, (await readdir(root)).find((name) => /^diff-this(?:-.*)?\.vsix$/.test(name)) || "");
+if (!vsix.endsWith(".vsix")) throw new Error("Build the Diff This VSIX before the packaged smoke test.");
 
 const temporaryRoot = await mkdtemp(path.join(os.tmpdir(), "qdf-vsix-"));
 const workspace = path.join(temporaryRoot, "workspace");

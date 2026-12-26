@@ -4,7 +4,7 @@ import sharp from "sharp";
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const media = path.join(root, "media");
-const iconSource = path.join(media, "source", "quick-diff-imagegen.png");
+const iconSource = path.join(media, "source", "diff-this-imagegen.png");
 
 await sharp(iconSource)
   .ensureAlpha()

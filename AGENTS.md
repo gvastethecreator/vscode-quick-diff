@@ -1,6 +1,6 @@
-# Quick Diff
+# Diff This
 
-VS Code extension (`gvastethecreator.quick-diff`). pnpm. TypeScript in `src/`. esbuild writes `dist/extension.js`.
+VS Code extension (`gvastethecreator.diff-this`). pnpm. TypeScript in `src/`. esbuild writes `dist/extension.js`.
 
 ## Commands
 
@@ -23,7 +23,7 @@ F5 (`Run Extension`) compiles, then opens `test-workspace/`.
 - No telemetry. Do not log secrets, clipboard bytes, or document contents.
 - Domain logic lives in `src/core/` with no `vscode` import.
 - Product contract: `docs/PDR.md`. Update it in the same change as behavior.
-- Do not write tickets under `docs/`. Local tickets: `.scratch/vscode-quick-diff/issues/`.
+- Do not write tickets under `docs/`. Local tickets: `.scratch/vscode-diff-this/issues/`.
 - Do not commit, push, or rewrite git history unless the user asks.
 
 ## Agent skills

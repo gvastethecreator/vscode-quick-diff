@@ -1,10 +1,10 @@
 import * as vscode from "vscode";
-import { QuickDiffController } from "./editor.ts";
+import { DiffThisController } from "./editor.ts";
 
-let controller: QuickDiffController | undefined;
+let controller: DiffThisController | undefined;
 
 export function activate(context: vscode.ExtensionContext): void {
-  controller = new QuickDiffController(context);
+  controller = new DiffThisController(context);
 }
 
 export function deactivate(): void {

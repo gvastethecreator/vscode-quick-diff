@@ -2,7 +2,7 @@ const SNAPSHOT_ID = /^[A-Za-z0-9-]{8,128}$/u;
 const PREFIX = "/snapshot/";
 
 export function virtualPathForSnapshot(id: string): string {
-  if (!SNAPSHOT_ID.test(id)) throw new Error("Invalid Quick Diff snapshot id.");
+  if (!SNAPSHOT_ID.test(id)) throw new Error("Invalid Diff This snapshot id.");
   return `${PREFIX}${id}`;
 }
 

@@ -1,7 +1,7 @@
-# PDR — Quick Diff
+# PDR — Diff This
 
-- Repo: `https://github.com/gvastethecreator/vscode-quick-diff`
-- Remote: public (`gvastethecreator/vscode-quick-diff`)
+- Repo: `https://github.com/gvastethecreator/vscode-diff-this`
+- Remote: public (`gvastethecreator/vscode-diff-this`)
 
 ## Status
 
@@ -9,7 +9,7 @@ Release candidate · Priority P1 · QDF-001 through QDF-020 implemented · QDF-0
 
 ## Product summary
 
-Quick Diff makes common text comparisons immediate while keeping VS Code's native diff editor as the only rendering surface. It is a quiet command utility, not a custom diff product.
+Diff This makes common text comparisons immediate while keeping VS Code's native diff editor as the only rendering surface. It is a quiet command utility, not a custom diff product.
 
 ## Release boundary
 
@@ -27,11 +27,11 @@ Comparing the current buffer with its saved version remains post-0.1.0.
 
 | Command | Contract |
 | --- | --- |
-| `Quick Diff: Compare Selection with Clipboard` | Compare exact non-empty selections with current plain clipboard text. |
-| `Quick Diff: Use Selection as Left Side` | Capture an immutable in-memory left snapshot and show one brief status message. |
-| `Quick Diff: Compare Selection with Left Side` | Compare the current selection with the last captured left snapshot. |
-| `Quick Diff: Compare File with Clipboard` | Compare the complete active in-memory text buffer, including unsaved edits. |
-| `Quick Diff: Compare Open Files...` | Pick a left and right open text document, then compare current buffers. |
+| `Diff This: Compare Selection with Clipboard` | Compare exact non-empty selections with current plain clipboard text. |
+| `Diff This: Use Selection as Left Side` | Capture an immutable in-memory left snapshot and show one brief status message. |
+| `Diff This: Compare Selection with Left Side` | Compare the current selection with the last captured left snapshot. |
+| `Diff This: Compare File with Clipboard` | Compare the complete active in-memory text buffer, including unsaved edits. |
+| `Diff This: Compare Open Files...` | Pick a left and right open text document, then compare current buffers. |
 
 Only selection-versus-clipboard appears in the editor context menu. Commands appear in the Command Palette. The temporary comparison has a configurable Windows shortcut; no configuration settings are contributed.
 
@@ -47,7 +47,7 @@ Only selection-versus-clipboard appears in the editor context menu. Commands app
 
 ## Architecture
 
-`src/core/` owns VS Code-independent models, selection normalization, UTF-8 limits, safe labels, virtual URI validation, and the bounded snapshot store. `QuickDiffController` owns native commands and lifecycle. `QuickDiffContentProvider` serves exact immutable text to `vscode.diff`.
+`src/core/` owns VS Code-independent models, selection normalization, UTF-8 limits, safe labels, virtual URI validation, and the bounded snapshot store. `DiffThisController` owns native commands and lifecycle. `DiffThisContentProvider` serves exact immutable text to `vscode.diff`.
 
 ```text
 selection / clipboard / current buffer
@@ -56,7 +56,7 @@ selection / clipboard / current buffer
      bounded memory-only snapshot
                  │
                  ▼
-       quickdiff:/snapshot/<id>
+       diffthis:/snapshot/<id>
                  │
                  ▼
         VS Code native diff editor
@@ -142,7 +142,7 @@ Use native VS Code primitives only: Command Palette, one scoped editor context a
 
 ## Assets
 
-`media/source/quick-diff-imagegen-raw.png` retains the generated concept. `media/source/quick-diff-imagegen.png` is the accepted crisp vectorized semi-3D native-alpha raster with two balanced front-facing document halves, controlled gradient depth, one center compare arrow, and a thin transparent safety margin. `media/icon.png` is a direct 256×256 downsample; no SVG reinterpretation is allowed. `media/preview.png` is the real installed-extension native diff capture.
+`media/source/diff-this-imagegen-raw.png` retains the generated concept. `media/source/diff-this-imagegen.png` is the accepted crisp vectorized semi-3D native-alpha raster with two balanced front-facing document halves, controlled gradient depth, one center compare arrow, and a thin transparent safety margin. `media/icon.png` is a direct 256×256 downsample; no SVG reinterpretation is allowed. `media/preview.png` is the real installed-extension native diff capture.
 
 ## Non-goals
 
@@ -164,20 +164,20 @@ Implementation is complete when final source and media bytes pass unit, type, du
 
 ## Accepted PR implementation
 
-Compare Visible Editors captures exactly two distinct whole text buffers, including unsaved edits. Only active plain text tabs in visible groups are eligible. Columns determine left and right; more than two candidates require an explicit two-document choice. Inspect Left Capture shows its origin label, UTF-8 size and capture time. Clear Left Capture releases it. Swap Comparison Sides operates only on a comparison whose snapshots belong to Quick Diff.
+Compare Visible Editors captures exactly two distinct whole text buffers, including unsaved edits. Only active plain text tabs in visible groups are eligible. Columns determine left and right; more than two candidates require an explicit two-document choice. Inspect Left Capture shows its origin label, UTF-8 size and capture time. Clear Left Capture releases it. Swap Comparison Sides operates only on a comparison whose snapshots belong to Diff This.
 
 On Windows, Ctrl+Alt+D toggles a temporary native comparison. The shortcut is configurable in VS Code Keyboard Shortcuts. Escape closes it while its diff editor has focus, nothing is selected, and no rename, peek, find, suggest, parameter hint, inline suggestion, or snippet session is active. Closing targets only the owned temporary tab and restores the original source editor and selections. The native public API does not expose key release, so this is a toggle, not hold-to-show. No operating-system hook or webview is used. Normalization remains a separate evaluation.
 
 Command identifiers:
 
-- `quickDiff.compareSelectionWithClipboard`: Compare Selection with Clipboard
-- `quickDiff.useSelectionAsLeft`: Use Selection as Left Side
-- `quickDiff.compareSelectionWithLeft`: Compare Selection with Left Side
-- `quickDiff.compareFileWithClipboard`: Compare File with Clipboard
-- `quickDiff.compareOpenFiles`: Compare Open Files...
-- `quickDiff.compareVisibleEditors`: Compare Visible Editors
-- `quickDiff.inspectLeft`: Inspect Left Capture
-- `quickDiff.clearLeft`: Clear Left Capture
-- `quickDiff.swapSides`: Swap Comparison Sides
-- `quickDiff.toggleTemporary`: Toggle Temporary Comparison
-- `quickDiff.closeTemporary`: Close Temporary Comparison
+- `diffThis.compareSelectionWithClipboard`: Compare Selection with Clipboard
+- `diffThis.useSelectionAsLeft`: Use Selection as Left Side
+- `diffThis.compareSelectionWithLeft`: Compare Selection with Left Side
+- `diffThis.compareFileWithClipboard`: Compare File with Clipboard
+- `diffThis.compareOpenFiles`: Compare Open Files...
+- `diffThis.compareVisibleEditors`: Compare Visible Editors
+- `diffThis.inspectLeft`: Inspect Left Capture
+- `diffThis.clearLeft`: Clear Left Capture
+- `diffThis.swapSides`: Swap Comparison Sides
+- `diffThis.toggleTemporary`: Toggle Temporary Comparison
+- `diffThis.closeTemporary`: Close Temporary Comparison

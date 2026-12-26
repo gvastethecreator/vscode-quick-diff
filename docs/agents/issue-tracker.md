@@ -4,12 +4,12 @@ GitHub Issues and the linked GitHub Project hold live work state. Local Markdown
 
 ## Identity
 
-- Repository: `gvastethecreator/vscode-quick-diff`
+- Repository: `gvastethecreator/vscode-diff-this`
 - Project owner: `gvastethecreator`
 - Project number: `28`
-- Project title: `Quick Diff`
+- Project title: `Diff This`
 - Project URL: https://github.com/users/gvastethecreator/projects/28
-- Local root: `.scratch/vscode-quick-diff/`
+- Local root: `.scratch/vscode-diff-this/`
 
 ## Authority
 
@@ -20,9 +20,9 @@ GitHub Issues and the linked GitHub Project hold live work state. Local Markdown
 
 ## Local layout
 
-- Spec: `.scratch/vscode-quick-diff/spec.md` (`PRD.md` remains compatible).
-- Ticket mirrors: `.scratch/vscode-quick-diff/issues/<NN>-<slug>.md`. Never under `docs/`.
-- Rejected requests: `.scratch/vscode-quick-diff/out-of-scope/<concept>.md`.
+- Spec: `.scratch/vscode-diff-this/spec.md` (`PRD.md` remains compatible).
+- Ticket mirrors: `.scratch/vscode-diff-this/issues/<NN>-<slug>.md`. Never under `docs/`.
+- Rejected requests: `.scratch/vscode-diff-this/out-of-scope/<concept>.md`.
 - Execution state: `.scratch/planning/`.
 - Wayfinding mirrors: `.scratch/wayfinder/<effort-slug>/`.
 - Hygiene archive: `.scratch/archive/<YYYY-MM-DD>-<slug>/`. Unique leftover docs, not tickets.
@@ -64,14 +64,14 @@ Never create a second Issue because Project insertion, field editing, or local p
 Use exact identities from this document.
 
 ```powershell
-gh issue view <number> -R gvastethecreator/vscode-quick-diff --json number,title,state,body,labels,assignees,comments,updatedAt,url
+gh issue view <number> -R gvastethecreator/vscode-diff-this --json number,title,state,body,labels,assignees,comments,updatedAt,url
 gh project view 28 --owner gvastethecreator --format json
 gh project field-list 28 --owner gvastethecreator --format json
 gh project item-list 28 --owner gvastethecreator --limit 200 --format json --field Status
 gh project item-add 28 --owner gvastethecreator --url <issue-url>
 gh project item-edit 28 --owner gvastethecreator --url <issue-url> --field Status --value Todo
-gh issue create -R gvastethecreator/vscode-quick-diff --title <title> --body-file <path> --parent <parent-number> --blocked-by <number,number>
-gh issue edit <issue-number> -R gvastethecreator/vscode-quick-diff --parent <parent-number> --add-blocked-by <number>
+gh issue create -R gvastethecreator/vscode-diff-this --title <title> --body-file <path> --parent <parent-number> --blocked-by <number,number>
+gh issue edit <issue-number> -R gvastethecreator/vscode-diff-this --parent <parent-number> --add-blocked-by <number>
 ```
 
 Status option ids:

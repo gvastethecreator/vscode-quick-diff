@@ -1,6 +1,6 @@
 # Development
 
-Quick Diff uses pnpm and TypeScript. Do not switch package managers.
+Diff This uses pnpm and TypeScript. Do not switch package managers.
 
 ## Commands
 
@@ -17,13 +17,13 @@ Quick Diff uses pnpm and TypeScript. Do not switch package managers.
 | `pnpm run render:media` | Downsample the accepted Imagegen raster icon. |
 | `pnpm run check:media` | Verify deterministic icon output, dimensions, and native alpha. |
 | `pnpm run quality` | Run unit, type, dual-bundle, performance, and media gates. |
-| `pnpm run vsix` | Build `quick-diff.vsix`. |
+| `pnpm run vsix` | Build `diff-this.vsix`. |
 | `pnpm run inspect:vsix` | Inspect contents, manifests, bundles, limits, and PNG alpha. |
 | `pnpm run test:vsix` | Install and exercise the VSIX in a clean temporary profile. |
 
 ## Runtime design
 
-`src/core/` contains VS Code-independent selection, size, label, URI, and snapshot-store logic. `QuickDiffController` owns commands and lifecycle. `QuickDiffContentProvider` exposes immutable `quickdiff:/snapshot/<id>` documents to the native `vscode.diff` command.
+`src/core/` contains VS Code-independent selection, size, label, URI, and snapshot-store logic. `DiffThisController` owns commands and lifecycle. `DiffThisContentProvider` exposes immutable `diffthis:/snapshot/<id>` documents to the native `vscode.diff` command.
 
 The extension produces `dist/node/extension.cjs` and `dist/web/extension.cjs`. It does not use Node-only runtime APIs, persistence, network APIs, or temporary files.
 

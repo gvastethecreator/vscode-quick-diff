@@ -2,11 +2,11 @@ const assert = require("node:assert/strict");
 const vscode = require("vscode");
 
 const commands = {
-  selectionClipboard: "quickDiff.compareSelectionWithClipboard",
-  useLeft: "quickDiff.useSelectionAsLeft",
-  selectionLeft: "quickDiff.compareSelectionWithLeft",
-  fileClipboard: "quickDiff.compareFileWithClipboard",
-  openFiles: "quickDiff.compareOpenFiles",
+  selectionClipboard: "diffThis.compareSelectionWithClipboard",
+  useLeft: "diffThis.useSelectionAsLeft",
+  selectionLeft: "diffThis.compareSelectionWithLeft",
+  fileClipboard: "diffThis.compareFileWithClipboard",
+  openFiles: "diffThis.compareOpenFiles",
 };
 
 async function openText(content, language = "typescript") {
@@ -22,12 +22,12 @@ function selection(document, needle, length = needle.length) {
 
 async function activeDiff() {
   const tab = vscode.window.tabGroups.activeTabGroup.activeTab;
-  assert.ok(tab, "No active tab after Quick Diff command.");
+  assert.ok(tab, "No active tab after Diff This command.");
   assert.ok(tab.input instanceof vscode.TabInputTextDiff, `Expected native diff tab, got ${tab.label}.`);
   const left = await vscode.workspace.openTextDocument(tab.input.original);
   const right = await vscode.workspace.openTextDocument(tab.input.modified);
-  assert.equal(tab.input.original.scheme, "quickdiff");
-  assert.equal(tab.input.modified.scheme, "quickdiff");
+  assert.equal(tab.input.original.scheme, "diffthis");
+  assert.equal(tab.input.modified.scheme, "diffthis");
   return { tab, left, right };
 }
 
@@ -47,8 +47,8 @@ async function waitForActiveDocument(document, message) {
 }
 
 async function run() {
-  const extension = vscode.extensions.getExtension("gvastethecreator.quick-diff");
-  assert.ok(extension, "Quick Diff was not discovered.");
+  const extension = vscode.extensions.getExtension("gvastethecreator.diff-this");
+  assert.ok(extension, "Diff This was not discovered.");
   assert.deepEqual(extension.packageJSON.extensionKind, ["ui", "workspace"]);
   assert.equal(extension.packageJSON.capabilities.untrustedWorkspaces.supported, true);
   assert.equal(extension.packageJSON.capabilities.virtualWorkspaces.supported, true);
@@ -58,7 +58,7 @@ async function run() {
   const activationStarted = performance.now();
   await vscode.commands.executeCommand(commands.useLeft);
   const activationMs = performance.now() - activationStarted;
-  assert.equal(extension.isActive, true, "Use Selection as Left Side must lazily activate Quick Diff.");
+  assert.equal(extension.isActive, true, "Use Selection as Left Side must lazily activate Diff This.");
   const registered = await vscode.commands.getCommands(true);
   for (const id of Object.values(commands)) assert.ok(registered.includes(id), `${id} was not registered.`);
 
@@ -113,26 +113,31 @@ async function run() {
   await vscode.window.showTextDocument(visibleRightDoc, { viewColumn: vscode.ViewColumn.Two, preview: false, preserveFocus: true });
   await waitForActiveDocument(visibleLeft.document, "The source fixture did not receive focus.");
   const sourceTabs = vscode.window.tabGroups.all.flatMap((group) => group.tabs);
-  await vscode.commands.executeCommand("quickDiff.toggleTemporary");
+  await vscode.commands.executeCommand("diffThis.toggleTemporary");
   diff = await activeDiff();
   assert.equal(diff.left.getText(), "left whole buffer");
   assert.equal(diff.right.getText(), "right whole buffer");
-  await vscode.commands.executeCommand("quickDiff.swapSides");
+  await vscode.commands.executeCommand("diffThis.swapSides");
   diff = await activeDiff();
   assert.equal(diff.left.getText(), "right whole buffer");
   assert.equal(diff.right.getText(), "left whole buffer");
-  await vscode.commands.executeCommand("quickDiff.closeTemporary");
+  await vscode.commands.executeCommand("diffThis.closeTemporary");
   const remainingTabs = vscode.window.tabGroups.all.flatMap((group) => group.tabs);
-  assert.ok(sourceTabs.every((tab) => remainingTabs.includes(tab)), "Temporary close removed a source tab.");
-  assert.ok(!remainingTabs.includes(diff.tab), "Temporary comparison was not closed.");
+  const sameTab = (a, b) => a === b
+    || (a.input instanceof vscode.TabInputText && b.input instanceof vscode.TabInputText
+      && a.input.uri.toString() === b.input.uri.toString() && a.group.viewColumn === b.group.viewColumn)
+    || (a.input instanceof vscode.TabInputTextDiff && b.input instanceof vscode.TabInputTextDiff
+      && a.input.original.toString() === b.input.original.toString() && a.input.modified.toString() === b.input.modified.toString());
+  assert.ok(sourceTabs.every((tab) => remainingTabs.some((entry) => sameTab(entry, tab))), "Temporary close removed a source tab.");
+  assert.ok(!remainingTabs.some((entry) => sameTab(entry, diff.tab)), "Temporary comparison was not closed.");
   await waitForActiveDocument(visibleLeft.document, "Temporary close did not restore source focus.");
-  await vscode.commands.executeCommand("quickDiff.clearLeft");
+  await vscode.commands.executeCommand("diffThis.clearLeft");
   visibleLeft.selection = selection(visibleLeft.document, "left");
   await vscode.commands.executeCommand(commands.selectionLeft);
   assert.equal(vscode.window.tabGroups.activeTabGroup.activeTab.input instanceof vscode.TabInputTextDiff, false);
   await closeAllEditors();
 
-  const scheme = `quick-diff-test-${Date.now()}`;
+  const scheme = `diff-this-test-${Date.now()}`;
   const bytes = new TextEncoder().encode("virtual selection");
   const emitter = new vscode.EventEmitter();
   const provider = {
@@ -181,7 +186,7 @@ async function run() {
   assert.ok(diff.tab.label.includes("two/same.ts"), diff.tab.label);
   assert.equal(diff.tab.label.includes(folder.fsPath), false, "Diff title leaked the absolute workspace path.");
 
-  console.log(`Quick Diff integration passed; first command and lazy activation took ${activationMs.toFixed(2)} ms.`);
+  console.log(`Diff This integration passed; first command and lazy activation took ${activationMs.toFixed(2)} ms.`);
 }
 
 module.exports = { run };

@@ -1,8 +1,8 @@
 {
-  "name": "quick-diff",
-  "displayName": "Quick Diff",
+  "name": "diff-this",
+  "displayName": "Diff This: Compare Selections, Files & Clipboard",
   "description": "Compare a selection, file, or clipboard in the native diff editor.",
-  "version": "0.1.1",
+  "version": "0.1.3",
   "packageManager": "pnpm@12.15.0",
   "publisher": "gvastethecreator",
   "author": {
@@ -19,12 +19,12 @@
   },
   "repository": {
     "type": "git",
-    "url": "https://github.com/gvastethecreator/vscode-quick-diff.git"
+    "url": "https://github.com/gvastethecreator/vscode-diff-this.git"
   },
   "bugs": {
-    "url": "https://github.com/gvastethecreator/vscode-quick-diff/issues"
+    "url": "https://github.com/gvastethecreator/vscode-diff-this/issues"
   },
-  "homepage": "https://github.com/gvastethecreator/vscode-quick-diff#readme",
+  "homepage": "https://github.com/gvastethecreator/vscode-diff-this#readme",
   "keywords": [
     "diff",
     "compare",
@@ -32,10 +32,10 @@
     "selection"
   ],
   "engines": {
-    "vscode": "^1.134.0"
+    "vscode": "^1.90.0"
   },
   "categories": [
-    "Other"
+    "Visualization"
   ],
   "activationEvents": [],
   "main": "./dist/node/extension.cjs",
@@ -65,69 +65,69 @@
   "contributes": {
     "commands": [
       {
-        "command": "quickDiff.compareSelectionWithClipboard",
+        "command": "diffThis.compareSelectionWithClipboard",
         "title": "Compare Selection with Clipboard",
-        "category": "Quick Diff",
+        "category": "Diff This",
         "enablement": "editorHasSelection"
       },
       {
-        "command": "quickDiff.useSelectionAsLeft",
+        "command": "diffThis.useSelectionAsLeft",
         "title": "Use Selection as Left Side",
-        "category": "Quick Diff",
+        "category": "Diff This",
         "enablement": "editorHasSelection"
       },
       {
-        "command": "quickDiff.compareSelectionWithLeft",
+        "command": "diffThis.compareSelectionWithLeft",
         "title": "Compare Selection with Left Side",
-        "category": "Quick Diff",
+        "category": "Diff This",
         "enablement": "editorHasSelection"
       },
       {
-        "command": "quickDiff.compareFileWithClipboard",
+        "command": "diffThis.compareFileWithClipboard",
         "title": "Compare File with Clipboard",
-        "category": "Quick Diff",
+        "category": "Diff This",
         "enablement": "editorTextFocus"
       },
       {
-        "command": "quickDiff.compareOpenFiles",
+        "command": "diffThis.compareOpenFiles",
         "title": "Compare Open Files...",
-        "category": "Quick Diff"
+        "category": "Diff This"
       },
       {
-        "command": "quickDiff.compareVisibleEditors",
+        "command": "diffThis.compareVisibleEditors",
         "title": "Compare Visible Editors",
-        "category": "Quick Diff"
+        "category": "Diff This"
       },
       {
-        "command": "quickDiff.inspectLeft",
+        "command": "diffThis.inspectLeft",
         "title": "Inspect Left Capture",
-        "category": "Quick Diff"
+        "category": "Diff This"
       },
       {
-        "command": "quickDiff.clearLeft",
+        "command": "diffThis.clearLeft",
         "title": "Clear Left Capture",
-        "category": "Quick Diff"
+        "category": "Diff This"
       },
       {
-        "command": "quickDiff.swapSides",
+        "command": "diffThis.swapSides",
         "title": "Swap Comparison Sides",
-        "category": "Quick Diff"
+        "category": "Diff This"
       },
       {
-        "command": "quickDiff.toggleTemporary",
+        "command": "diffThis.toggleTemporary",
         "title": "Toggle Temporary Comparison",
-        "category": "Quick Diff"
+        "category": "Diff This"
       },
       {
-        "command": "quickDiff.closeTemporary",
+        "command": "diffThis.closeTemporary",
         "title": "Close Temporary Comparison",
-        "category": "Quick Diff"
+        "category": "Diff This"
       }
     ],
     "menus": {
       "editor/context": [
         {
-          "command": "quickDiff.compareSelectionWithClipboard",
+          "command": "diffThis.compareSelectionWithClipboard",
           "when": "editorTextFocus && editorHasSelection",
           "group": "1_modification@50"
         }
@@ -135,14 +135,14 @@
     },
     "keybindings": [
       {
-        "command": "quickDiff.toggleTemporary",
+        "command": "diffThis.toggleTemporary",
         "key": "ctrl+alt+d",
-        "when": "isWindows && (editorTextFocus || quickDiff.temporaryActive)"
+        "when": "isWindows && (editorTextFocus || diffThis.temporaryActive)"
       },
       {
-        "command": "quickDiff.closeTemporary",
+        "command": "diffThis.closeTemporary",
         "key": "escape",
-        "when": "quickDiff.temporaryActive && editorFocus && !inQuickOpen && !editorHasSelection && !editorHasMultipleSelections && !renameInputVisible && !parameterHintsVisible && !suggestWidgetVisible && !findWidgetVisible && !referenceSearchVisible && !inlineSuggestionVisible && !inSnippetMode"
+        "when": "diffThis.temporaryActive && editorFocus && !inQuickOpen && !editorHasSelection && !editorHasMultipleSelections && !renameInputVisible && !parameterHintsVisible && !suggestWidgetVisible && !findWidgetVisible && !referenceSearchVisible && !inlineSuggestionVisible && !inSnippetMode"
       }
     ]
   },
@@ -151,8 +151,8 @@
     "compile": "tsc --noEmit && node esbuild.cjs",
     "watch": "node esbuild.cjs --watch",
     "package": "tsc --noEmit && node esbuild.cjs --production",
-    "vsix": "vsce package --no-dependencies --out quick-diff.vsix",
-    "inspect:vsix": "node scripts/inspect-vsix.mjs quick-diff.vsix",
+    "vsix": "vsce package --no-dependencies --out diff-this.vsix",
+    "inspect:vsix": "node scripts/inspect-vsix.mjs diff-this.vsix",
     "check-types": "tsc --noEmit",
     "test": "pnpm run test:unit",
     "test:unit": "node --test --experimental-strip-types src/**/*.test.ts",
@@ -167,7 +167,7 @@
   },
   "devDependencies": {
     "@types/node": "^26.6.5",
-    "@types/vscode": "1.134.0",
+    "@types/vscode": "1.90.0",
     "@types/yauzl": "3.4.0",
     "@vscode/test-electron": "3.1.0",
     "@vscode/test-web": "0.0.81",

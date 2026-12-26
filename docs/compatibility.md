@@ -8,7 +8,7 @@ Captured locally on Windows on 2026-09-02.
 | VS Code 1.134.0 desktop | Same five-command integration suite | Pass |
 | VS Code stable web | Browser bundle in writable `vscode-test-web:` workspace | Pass |
 | Packaged VSIX | Installed into a clean temporary profile, then exercised by the desktop suite | Pass |
-| Virtual documents | Writable non-`file:` provider selection and `quickdiff:` content provider | Pass |
+| Virtual documents | Writable non-`file:` provider selection and `diffthis:` content provider | Pass |
 | Restricted Mode | Packaged manifest declares support; production code has no trust-sensitive execution | Pass by contract and inspection |
 | Remote extension hosts | `extensionKind` allows UI/workspace placement; clipboard uses the VS Code abstraction | Supported by contract; direct SSH/Codespaces session not run locally |
 | Linux, macOS, Insiders | Defined in the hosted CI matrix | Pending the pushed PR's hosted run |

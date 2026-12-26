@@ -9,8 +9,8 @@ const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const requested = process.argv[2];
 const filename = requested
   ? path.resolve(root, requested)
-  : path.join(root, (await readdir(root)).find((name) => /^quick-diff(?:-.*)?\.vsix$/.test(name)) || "");
-assert.ok(filename.endsWith(".vsix"), "No Quick Diff VSIX found.");
+  : path.join(root, (await readdir(root)).find((name) => /^diff-this(?:-.*)?\.vsix$/.test(name)) || "");
+assert.ok(filename.endsWith(".vsix"), "No Diff This VSIX found.");
 assert.ok((await stat(filename)).size < 5 * 1024 * 1024, "VSIX exceeds the 5 MB budget.");
 
 const { names, contents } = await inspect(filename);
@@ -37,7 +37,7 @@ for (const name of names) {
 }
 
 const manifest = JSON.parse(contents.get("extension/package.json").toString("utf8"));
-assert.equal(manifest.name, "quick-diff");
+assert.equal(manifest.name, "diff-this");
 assert.equal(manifest.version, JSON.parse(await readFile(path.join(root, "package.json"), "utf8")).version);
 assert.equal(manifest.main, "./dist/node/extension.cjs");
 assert.equal(manifest.browser, "./dist/web/extension.cjs");
@@ -46,34 +46,34 @@ assert.deepEqual(manifest.extensionKind, ["ui", "workspace"]);
 assert.equal(manifest.capabilities.untrustedWorkspaces.supported, true);
 assert.equal(manifest.capabilities.virtualWorkspaces.supported, true);
 assert.deepEqual(manifest.contributes.commands.map((entry) => entry.command), [
-  "quickDiff.compareSelectionWithClipboard",
-  "quickDiff.useSelectionAsLeft",
-  "quickDiff.compareSelectionWithLeft",
-  "quickDiff.compareFileWithClipboard",
-  "quickDiff.compareOpenFiles",
-  "quickDiff.compareVisibleEditors",
-  "quickDiff.inspectLeft",
-  "quickDiff.clearLeft",
-  "quickDiff.swapSides",
-  "quickDiff.toggleTemporary",
-  "quickDiff.closeTemporary"
+  "diffThis.compareSelectionWithClipboard",
+  "diffThis.useSelectionAsLeft",
+  "diffThis.compareSelectionWithLeft",
+  "diffThis.compareFileWithClipboard",
+  "diffThis.compareOpenFiles",
+  "diffThis.compareVisibleEditors",
+  "diffThis.inspectLeft",
+  "diffThis.clearLeft",
+  "diffThis.swapSides",
+  "diffThis.toggleTemporary",
+  "diffThis.closeTemporary"
 ]);
 assert.equal(manifest.contributes.menus["editor/context"].length, 1);
-assert.equal(manifest.contributes.menus["editor/context"][0].command, "quickDiff.compareSelectionWithClipboard");
+assert.equal(manifest.contributes.menus["editor/context"][0].command, "diffThis.compareSelectionWithClipboard");
 assert.deepEqual(manifest.contributes.keybindings, [
   {
-    "command": "quickDiff.toggleTemporary",
+    "command": "diffThis.toggleTemporary",
     "key": "ctrl+alt+d",
-    "when": "isWindows && (editorTextFocus || quickDiff.temporaryActive)"
+    "when": "isWindows && (editorTextFocus || diffThis.temporaryActive)"
   },
   {
-    "command": "quickDiff.closeTemporary",
+    "command": "diffThis.closeTemporary",
     "key": "escape",
-    "when": "quickDiff.temporaryActive && editorFocus && !inQuickOpen && !editorHasSelection && !editorHasMultipleSelections && !renameInputVisible && !parameterHintsVisible && !suggestWidgetVisible && !findWidgetVisible && !referenceSearchVisible && !inlineSuggestionVisible && !inSnippetMode"
+    "when": "diffThis.temporaryActive && editorFocus && !inQuickOpen && !editorHasSelection && !editorHasMultipleSelections && !renameInputVisible && !parameterHintsVisible && !suggestWidgetVisible && !findWidgetVisible && !referenceSearchVisible && !inlineSuggestionVisible && !inSnippetMode"
   }
 ]);
-assert.equal(manifest.contributes.views, undefined, "Quick Diff must not ship a view or webview.");
-assert.equal(manifest.contributes.configuration, undefined, "Quick Diff 0.1.0 must not add settings.");
+assert.equal(manifest.contributes.views, undefined, "Diff This must not ship a view or webview.");
+assert.equal(manifest.contributes.configuration, undefined, "Diff This 0.1.0 must not add settings.");
 
 for (const bundleName of ["extension/dist/node/extension.cjs", "extension/dist/web/extension.cjs"]) {
   const bundle = contents.get(bundleName).toString("utf8");

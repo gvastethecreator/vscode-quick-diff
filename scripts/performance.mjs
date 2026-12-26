@@ -8,7 +8,7 @@ import { collectSelectionText } from "../src/core/selection.ts";
 import { SnapshotStore } from "../src/core/snapshotStore.ts";
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
-const source = "const value = \"quick diff\";\n".repeat(28_000).slice(0, 768 * 1024);
+const source = "const value = \"Diff This\";\n".repeat(28_000).slice(0, 768 * 1024);
 const selections = Array.from({ length: 256 }, (_, index) => {
   const start = index * 1_024;
   return { anchor: start, active: start + 64 };

@@ -1,16 +1,16 @@
 import * as vscode from "vscode";
-import { COMMAND_ACTIONS, type QuickDiffCommand } from "./commands.ts";
+import { COMMAND_ACTIONS, type DiffThisCommand } from "./commands.ts";
 import { buildDiffTitle, buildDocumentLabels } from "./core/labels.ts";
 import { assessSourceSize } from "./core/limits.ts";
 import {
   type DocumentLabel,
   type DocumentLabelInput,
-  type QuickDiffRejection,
+  type DiffThisRejection,
   type SnapshotInput,
 } from "./core/model.ts";
 import { collectSelectionText } from "./core/selection.ts";
 import { SnapshotStore } from "./core/snapshotStore.ts";
-import { QUICK_DIFF_SCHEME, QuickDiffContentProvider } from "./provider.ts";
+import { DIFF_THIS_SCHEME, DiffThisContentProvider } from "./provider.ts";
 
 interface OpenDocumentItem extends vscode.QuickPickItem {
   readonly document: vscode.TextDocument;
@@ -24,9 +24,9 @@ interface TemporaryComparison {
   readonly selections: readonly vscode.Selection[];
 }
 
-export class QuickDiffController implements vscode.Disposable {
+export class DiffThisController implements vscode.Disposable {
   readonly #store = new SnapshotStore();
-  readonly #provider = new QuickDiffContentProvider(this.#store);
+  readonly #provider = new DiffThisContentProvider(this.#store);
   readonly #openSnapshotIds = new Map<string, string>();
   #leftSnapshotId: string | undefined;
   #cleanupTimer: ReturnType<typeof setTimeout> | undefined;
@@ -37,7 +37,7 @@ export class QuickDiffController implements vscode.Disposable {
 
   constructor(context: vscode.ExtensionContext) {
     context.subscriptions.push(
-      vscode.workspace.registerTextDocumentContentProvider(QUICK_DIFF_SCHEME, this.#provider),
+      vscode.workspace.registerTextDocumentContentProvider(DIFF_THIS_SCHEME, this.#provider),
       vscode.workspace.onDidOpenTextDocument((document) => this.#trackOpenDocument(document)),
       vscode.workspace.onDidCloseTextDocument((document) => this.#trackClosedDocument(document)),
       vscode.window.tabGroups.onDidChangeTabs((event) => this.#trackTabs(event)),
@@ -52,7 +52,7 @@ export class QuickDiffController implements vscode.Disposable {
     this.#updateTemporaryContext();
   }
 
-  run(command: QuickDiffCommand, args: readonly unknown[]): Promise<void> {
+  run(command: DiffThisCommand, args: readonly unknown[]): Promise<void> {
     const operation = this.#pending.then(() => this.#execute(command, args));
     this.#pending = operation.catch(() => undefined);
     return operation;
@@ -72,7 +72,7 @@ export class QuickDiffController implements vscode.Disposable {
     this.#store.clear();
   }
 
-  async #execute(command: QuickDiffCommand, args: readonly unknown[]): Promise<void> {
+  async #execute(command: DiffThisCommand, args: readonly unknown[]): Promise<void> {
     if (this.#disposed) return;
     // The editor context menu passes the resource Uri; it carries nothing the command needs.
     if (args.length > 1 || (args.length === 1 && !(args[0] instanceof vscode.Uri))) {
@@ -104,7 +104,7 @@ export class QuickDiffController implements vscode.Disposable {
     this.#leftSnapshotId = undefined;
     this.#scheduleCleanup();
     this.#statusMessage?.dispose();
-    this.#statusMessage = vscode.window.setStatusBarMessage("Quick Diff: Left capture cleared.", 2_000);
+    this.#statusMessage = vscode.window.setStatusBarMessage("Diff This: Left capture cleared.", 2_000);
   }
 
   async #inspectLeft(): Promise<void> {
@@ -124,7 +124,7 @@ export class QuickDiffController implements vscode.Disposable {
     for (const editor of [...vscode.window.visibleTextEditors].sort((left, right) => (left.viewColumn ?? 0) - (right.viewColumn ?? 0))) {
       const key = editor.document.uri.toString();
       const tab = vscode.window.tabGroups.all.find((group) => group.viewColumn === editor.viewColumn)?.activeTab;
-      if (!editor.document.isClosed && editor.document.uri.scheme !== QUICK_DIFF_SCHEME &&
+      if (!editor.document.isClosed && editor.document.uri.scheme !== DIFF_THIS_SCHEME &&
         tab?.input instanceof vscode.TabInputText && tab.input.uri.toString() === key && !keys.has(key)) {
         keys.add(key);
         result.push(editor);
@@ -170,19 +170,20 @@ export class QuickDiffController implements vscode.Disposable {
 
   #updateTemporaryContext(): void {
     const tabs = vscode.window.tabGroups.all.flatMap((group) => group.tabs);
-    if (this.#temporary && !tabs.includes(this.#temporary.tab)) this.#temporary = undefined;
-    void vscode.commands.executeCommand("setContext", "quickDiff.temporaryActive", Boolean(this.#temporary && vscode.window.tabGroups.activeTabGroup.activeTab === this.#temporary.tab));
+    if (this.#temporary && !tabs.some((tab) => sameDiffTab(tab, this.#temporary?.tab))) this.#temporary = undefined;
+    void vscode.commands.executeCommand("setContext", "diffThis.temporaryActive", Boolean(this.#temporary && sameDiffTab(vscode.window.tabGroups.activeTabGroup.activeTab, this.#temporary.tab)));
   }
 
   async #closeTemporary(): Promise<void> {
     const temporary = this.#temporary;
     if (!temporary) return;
-    if (!vscode.window.tabGroups.all.some((group) => group.tabs.includes(temporary.tab))) {
+    const liveTab = vscode.window.tabGroups.all.flatMap((group) => group.tabs).find((tab) => sameDiffTab(tab, temporary.tab));
+    if (!liveTab) {
       this.#temporary = undefined;
       this.#updateTemporaryContext();
       return;
     }
-    if (!await vscode.window.tabGroups.close(temporary.tab, true)) return;
+    if (!await vscode.window.tabGroups.close(liveTab, true)) return;
     this.#temporary = undefined;
     this.#updateTemporaryContext();
     if (!temporary.source.isClosed) {
@@ -196,7 +197,7 @@ export class QuickDiffController implements vscode.Disposable {
   async #swapSides(): Promise<void> {
     const tab = vscode.window.tabGroups.activeTabGroup.activeTab;
     if (!(tab?.input instanceof vscode.TabInputTextDiff)) {
-      void vscode.window.showInformationMessage("Open a Quick Diff comparison before swapping sides.");
+      void vscode.window.showInformationMessage("Open a Diff This comparison before swapping sides.");
       return;
     }
     const leftId = this.#provider.snapshotId(tab.input.original);
@@ -204,10 +205,10 @@ export class QuickDiffController implements vscode.Disposable {
     const left = leftId ? this.#store.get(leftId) : undefined;
     const right = rightId ? this.#store.get(rightId) : undefined;
     if (!left || !right) {
-      void vscode.window.showInformationMessage("This comparison is not owned by Quick Diff.");
+      void vscode.window.showInformationMessage("This comparison is not owned by Diff This.");
       return;
     }
-    const temporary = this.#temporary?.tab === tab ? this.#temporary : undefined;
+    const temporary = this.#temporary && sameDiffTab(this.#temporary.tab, tab) ? this.#temporary : undefined;
     const replacement = await this.#openComparison(right, left, Boolean(temporary), tab.group.viewColumn);
     if (!replacement) return;
     if (temporary) this.#temporary = { ...temporary, tab: replacement };
@@ -263,7 +264,7 @@ export class QuickDiffController implements vscode.Disposable {
     this.#leftSnapshotId = created.snapshots[0].id;
     this.#scheduleCleanup();
     this.#statusMessage?.dispose();
-    this.#statusMessage = vscode.window.setStatusBarMessage("Quick Diff: Left selection captured.", 2_000);
+    this.#statusMessage = vscode.window.setStatusBarMessage("Diff This: Left selection captured.", 2_000);
   }
 
   async #compareSelectionWithLeft(): Promise<void> {
@@ -380,7 +381,7 @@ export class QuickDiffController implements vscode.Disposable {
         readonly document: vscode.TextDocument;
         readonly documentLabel: string;
       }
-    | { readonly ok: false; readonly reason: Extract<QuickDiffRejection, "no-editor" | "empty-selection" | "invalid-selection"> } {
+    | { readonly ok: false; readonly reason: Extract<DiffThisRejection, "no-editor" | "empty-selection" | "invalid-selection"> } {
     const editor = vscode.window.activeTextEditor;
     if (!editor) return { ok: false, reason: "no-editor" };
     const document = editor.document;
@@ -433,7 +434,7 @@ export class QuickDiffController implements vscode.Disposable {
       this.#store.remove(leftSnapshot.id);
       this.#store.remove(rightSnapshot.id);
       this.#scheduleCleanup();
-      throw new Error("Quick Diff could not open the native diff editor.");
+      throw new Error("Diff This could not open the native diff editor.");
     }
   }
 
@@ -452,7 +453,7 @@ export class QuickDiffController implements vscode.Disposable {
     }
     if (assessments.some((assessment) => assessment.level === "warning")) {
       const choice = await vscode.window.showWarningMessage(
-        "Quick Diff is about to keep text larger than 2 MiB in memory for this comparison.",
+        "Diff This is about to keep text larger than 2 MiB in memory for this comparison.",
         { modal: true },
         action,
       );
@@ -474,7 +475,7 @@ export class QuickDiffController implements vscode.Disposable {
     }
     return vscode.workspace.textDocuments.filter(
       (document) => !document.isClosed
-        && document.uri.scheme !== QUICK_DIFF_SCHEME
+        && document.uri.scheme !== DIFF_THIS_SCHEME
         && uriStrings.has(document.uri.toString()),
     );
   }
@@ -546,21 +547,31 @@ export class QuickDiffController implements vscode.Disposable {
     }, delay);
   }
 
-  #warn(reason: QuickDiffRejection): void {
-    const messages: Record<QuickDiffRejection, string> = {
-      "no-editor": "Open a text editor before running Quick Diff.",
-      "empty-selection": "Select text before running this Quick Diff command.",
-      "invalid-selection": "Quick Diff could not read the current selections safely.",
+  #warn(reason: DiffThisRejection): void {
+    const messages: Record<DiffThisRejection, string> = {
+      "no-editor": "Open a text editor before running Diff This.",
+      "empty-selection": "Select text before running this Diff This command.",
+      "invalid-selection": "Diff This could not read the current selections safely.",
       "empty-clipboard": "Copy text to the clipboard before running this command.",
       "missing-left": "Use Selection as Left Side before comparing with the left side.",
-      "source-too-large": "Quick Diff supports text sources up to 16 MiB.",
-      "snapshot-capacity": "Close an existing Quick Diff editor before starting another comparison.",
+      "source-too-large": "Diff This supports text sources up to 16 MiB.",
+      "snapshot-capacity": "Close an existing Diff This editor before starting another comparison.",
       "not-enough-open-documents": "Open at least two text documents before comparing open files.",
-      "invalid-command-arguments": "Quick Diff commands do not accept arguments.",
-      "operation-failed": "Quick Diff could not open this comparison.",
+      "invalid-command-arguments": "Diff This commands do not accept arguments.",
+      "operation-failed": "Diff This could not open this comparison.",
     };
     void vscode.window.showWarningMessage(messages[reason]);
   }
+}
+
+function sameDiffTab(left: vscode.Tab | undefined, right: vscode.Tab | undefined): boolean {
+  if (!left || !right) return false;
+  if (left === right) return true;
+  if (left.input instanceof vscode.TabInputTextDiff && right.input instanceof vscode.TabInputTextDiff) {
+    return left.input.original.toString() === right.input.original.toString()
+      && left.input.modified.toString() === right.input.modified.toString();
+  }
+  return false;
 }
 
 function tabUris(tab: vscode.Tab): vscode.Uri[] {

@@ -1,6 +1,6 @@
-# Publishing Quick Diff
+# Publishing Diff This
 
-Extension id: `gvastethecreator.quick-diff`.
+Extension id: `gvastethecreator.diff-this`.
 
 Publication is a separate, explicitly authorized step. Building or validating a release candidate does not authorize Marketplace/Open VSX publication, tags, releases, or branch deletion.
 
@@ -34,7 +34,7 @@ Marketplace: upload the exact verified VSIX at [Marketplace management](https://
 Open VSX:
 
 ```powershell
-pnpm exec ovsx publish .\quick-diff.vsix -p $env:OVSX_PAT
+pnpm exec ovsx publish .\diff-this.vsix -p $env:OVSX_PAT
 ```
 
 Never place a PAT in a command, an issue, a log, or a document.
